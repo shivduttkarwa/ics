@@ -11,7 +11,7 @@ const PROD = process.env.ELEVENTY_RUN_MODE === "build";
 function relativeUrls(html, pageUrl) {
   const up = "../".repeat(pageUrl.split("/").length - 2);
   return html
-    .replace(/\b(href|src|poster|action|data-src|data-thumb|data-search-index)="\/(?!\/)([^"]*)"/g, (_, attr, url) => `${attr}="${up + url || "./"}"`)
+    .replace(/\b(href|src|poster|action|data-src|data-thumb|data-search-index|data-watch)="\/(?!\/)([^"]*)"/g, (_, attr, url) => `${attr}="${up + url || "./"}"`)
     .replace(/\bsrcset="([^"]*)"/g, (_, set) => `srcset="${set.replace(/(^|[\s,])\/(?!\/)/g, `$1${up}`)}"`);
 }
 

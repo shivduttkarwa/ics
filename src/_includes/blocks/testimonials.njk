@@ -10,12 +10,17 @@
           <p class="testimonial__name">{{ item.name }}</p>
         </li>
         {% else %}
-        <li class="testimonial testimonial--video swiper-slide"{% if item.video %} data-hover-video{% endif %}>
-          <div class="testimonial__media">
+        {% set film = item.url %}{% if not film and item.video %}{% set film = item.video.src %}{% endif %}
+        <li class="testimonial testimonial--video swiper-slide"{% if item.video %} data-hover-video{% endif %}{% if film %} data-watch-card{% endif %}>
+          <div class="testimonial__media" data-watch-media>
             {% set img = item.image %}{% set cls = "testimonial__img" %}{% include "snippets/image.njk" %}
             {% if item.video %}<video class="testimonial__video" data-src="{{ item.video.src }}" muted loop playsinline preload="none" aria-hidden="true"></video>{% endif %}
           </div>
-          <a class="btn testimonial__play"{% if item.url %} href="{{ item.url }}"{% endif %}><span class="btn__label">{{ item.label }}</span><svg class="icon" aria-hidden="true"><use href="#icon-play-outline"></use></svg></a>
+          {% if film %}
+          <button class="btn testimonial__play" type="button" data-watch="{{ film }}"><span class="testimonial__face"><span class="btn__label">{{ item.label }}</span><svg class="icon" aria-hidden="true"><use href="#icon-play-outline"></use></svg></span><span class="testimonial__x" aria-hidden="true"><svg class="icon"><use href="#icon-close"></use></svg></span></button>
+          {% else %}
+          <a class="btn testimonial__play"><span class="testimonial__face"><span class="btn__label">{{ item.label }}</span><svg class="icon" aria-hidden="true"><use href="#icon-play-outline"></use></svg></span></a>
+          {% endif %}
         </li>
         {% endif %}
         {% endfor %}

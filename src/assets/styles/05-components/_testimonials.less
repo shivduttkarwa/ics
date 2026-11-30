@@ -7,6 +7,8 @@
 @testimonial-pad: 20 * @px;
 @testimonial-pad-quote: 40 * @px;
 @testimonial-play: 56 * @px;
+@testimonial-x: 44 * @px;
+@testimonial-fold: 0.9s;
 
 .testimonials {
   --focus-ring: var(--color-moss);
@@ -60,6 +62,7 @@
       content: "";
       .cover();
       background: var(--gradient-tile-top);
+      transition: opacity var(--duration-slow) ease;
     }
   }
 
@@ -70,6 +73,7 @@
   &__video {
     .cover();
     object-fit: cover;
+    border: 0;
     opacity: 0;
     transition: opacity var(--duration-slow) ease;
   }
@@ -80,20 +84,80 @@
     &--video:hover &__img { scale: 1.04; }
   }
 
+  // one button: watching, the pill narrows to a circle in one glide as its label shrinks away and the play turns into a close
   &__play {
     .btn-variant(var(--color-white-20); var(--color-white); var(--color-white); var(--color-canopy));
     --bs-btn-hover-bg: var(--color-white-30);
     --bs-btn-padding-x: 15 * @px;
+    position: relative;
+    align-self: center;
     justify-content: center;
     width: 100%;
     height: @testimonial-play;
+    overflow: hidden;
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
     .glass-in-card();
+    // the width itself narrows, not a clip-path: Chrome does not clip a backdrop blur to clip-path
+    transition: width @testimonial-fold var(--ease-in-out), background-color var(--duration-base) ease, color var(--duration-base) ease;
     .icon {
       width: 14 * @px;
       height: 16 * @px;
     }
+  }
+
+  &__face {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: inherit;
+    white-space: nowrap;
+    transition: opacity 0.6s var(--ease-in-out) 0.3s, scale @testimonial-fold var(--ease-in-out);
+  }
+
+  &__x {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: @testimonial-x;
+    height: @testimonial-x;
+    margin: -(@testimonial-x / 2) 0 0 -(@testimonial-x / 2);
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.5;
+    transition: opacity 0.35s ease, rotate @testimonial-fold var(--ease-in-out), scale @testimonial-fold var(--ease-in-out);
+    .icon {
+      width: 18 * @px;
+      height: 18 * @px;
+    }
+  }
+
+  &.is-watching {
+    .testimonial__play { width: @testimonial-play; }
+    .testimonial__face {
+      opacity: 0;
+      scale: 0.8;
+      transition: opacity 0.6s var(--ease-in-out), scale @testimonial-fold var(--ease-in-out);
+    }
+    .testimonial__x {
+      opacity: 1;
+      rotate: 0deg;
+      scale: 1;
+      transition: opacity 0.55s ease 0.35s, rotate @testimonial-fold var(--ease-in-out), scale @testimonial-fold var(--ease-in-out);
+    }
+    .testimonial__media::after { opacity: 0; }
+  }
+
+  &.is-watching.is-rolling &__video { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__play,
+    &__face,
+    &__x,
+    &.is-watching .testimonial__face,
+    &.is-watching .testimonial__x { transition: none; }
   }
 
   &--quote {

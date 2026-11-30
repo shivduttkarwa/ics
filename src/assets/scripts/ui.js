@@ -44,7 +44,11 @@ export function initFocusMode() {
 export function initHoverVideos() {
   const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const over = new WeakSet();
-  const cardOf = (node) => (node instanceof Element ? node.closest("[data-hover-video]") : null);
+  // a tile playing its film with sound (initWatch) is left alone
+  const cardOf = (node) => {
+    const card = node instanceof Element ? node.closest("[data-hover-video]") : null;
+    return card && !card.classList.contains("is-watching") ? card : null;
+  };
   const stop = (card) => {
     over.delete(card);
     card.classList.remove("is-playing");
@@ -119,13 +123,85 @@ export function initAmbientVideos() {
   });
 }
 
-const embed = (url) => {
+// a YouTube or Vimeo link as its player's address, playing at once; null for a video file
+const player = (url) => {
   const youtube = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  const src = youtube ? `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0&playsinline=1` : vimeo ? `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1` : null;
-  if (!src) return Object.assign(document.createElement("video"), { src: url, controls: true, autoplay: true, playsInline: true });
-  return Object.assign(document.createElement("iframe"), { src, title: "Video", allow: "autoplay; fullscreen; picture-in-picture", allowFullscreen: true });
+  return youtube ? `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0&playsinline=1` : vimeo ? `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1` : null;
 };
+const frame = (src) => Object.assign(document.createElement("iframe"), { src, title: "Video", allow: "autoplay; fullscreen; picture-in-picture", allowFullscreen: true });
+
+const embed = (url) => {
+  const src = player(url);
+  if (!src) return Object.assign(document.createElement("video"), { src: url, controls: true, autoplay: true, playsInline: true });
+  return frame(src);
+};
+
+// [data-watch] on a tile's button plays its film in the tile, with sound, and the button becomes its close; the film
+// ending, the close, or the tile leaving the screen puts the tile back. One tile plays at a time
+export function initWatch() {
+  let open = null;
+  const away = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (!isIntersecting && open?.card === target) open.close();
+  }));
+  document.querySelectorAll("[data-watch]").forEach((button) => {
+    const card = button.closest("[data-watch-card]");
+    const media = card?.querySelector("[data-watch-media]");
+    if (!media) return;
+    const preview = media.querySelector("video");
+    let film = null;
+
+    const close = () => {
+      if (open?.card !== card) return;
+      open = null;
+      const leaving = film;
+      film = null;
+      card.classList.remove("is-watching", "is-rolling", "is-playing");
+      button.removeAttribute("aria-label");
+      if (leaving === preview) {
+        preview.pause();
+        preview.muted = true;
+        preview.loop = true;
+      } else {
+        leaving.pause?.();
+        setTimeout(() => leaving.remove(), 700);
+      }
+    };
+
+    const play = () => {
+      open?.close();
+      const url = button.dataset.watch;
+      const stream = player(url);
+      const roll = () => card.classList.add("is-rolling");
+      if (stream) {
+        film = frame(stream);
+        film.className = "testimonial__video";
+        film.addEventListener("load", roll, { once: true });
+        media.append(film);
+      } else {
+        if (preview && url === preview.dataset.src) {
+          film = preview;
+          if (!preview.getAttribute("src")) preview.src = url;
+        } else {
+          film = Object.assign(document.createElement("video"), { className: "testimonial__video", src: url, playsInline: true });
+          media.append(film);
+        }
+        film.muted = false;
+        film.loop = false;
+        film.currentTime = 0;
+        const mine = film;
+        film.play().then(roll, () => {});
+        film.addEventListener("ended", () => film === mine && close(), { once: true });
+      }
+      card.classList.add("is-watching");
+      button.setAttribute("aria-label", "Close video");
+      open = { card, close };
+    };
+
+    button.addEventListener("click", () => (open?.card === card ? close() : play()));
+    away.observe(card);
+  });
+}
 
 // a[data-video-popup] opens its href (a video file, a YouTube or a Vimeo link) in the popup instead of leaving the page; ="portrait" opens it in a tall card-sized frame
 export function initVideoPopup() {
