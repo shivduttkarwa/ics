@@ -15,7 +15,7 @@ The site uses the file's "premium" palette. The older "primary" swatches (blues,
 | `--color-coal` | premium/coal-seam | `#2c2c2c` | body text on light grounds |
 | `--color-dark-grey` | primary/dark-grey | `#373737` | the crest's lettering |
 | `--color-flame` | premium/flame-tree | `#e01a1a` | the red menu icon variant (not on the layouts) |
-| white / black alphas | WhiteAlpha/*, BlackAlpha/* | | frosted fills (white 20%), image shades (the inner-page hero: black 25%), hairlines (white 20%) |
+| white / black alphas | WhiteAlpha/*, BlackAlpha/* | | frosted fills (white 20%), image shades (the inner-page hero: black 20% under a black 40% fade from the left), hairlines (white 20%) |
 | `--color-moss-10`, `--color-moss-20`, `--color-moss-30` | | | the graduate story cards; the bullet and stat icon squares; the Arrow circle's rest fill |
 
 Forms add `--color-error` (`#c51717`, the flame deepened to clear 4.5:1 on white and beach light; the kit has no error colour), `--color-canopy-10` / `--color-canopy-15` and `--shadow-panel` (the dropdown list's lift: 0 20 50 canopy 15%).

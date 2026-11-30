@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-30 — Handoff check
+- `blocks.yaml` and the docs give every inner hero its Figma shade (`medium`, now the default; `deep` on HSC Results; `light` and `none` in no frame). The contract adds the site head fields (`title`, `description`, `theme_color`) and each page's `seo` (the promote tab's fields).
+
 ## 2026-11-30 — Contact hero: Figma's shade
 - The Contact hero takes the `medium` shade (black 40% fading out to the right over black 20%), as the designer's CSS for the frame gives it, in place of none. Like Enrol, its film is a fill on the frame, so the API never showed the shade.
 

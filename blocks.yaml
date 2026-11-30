@@ -13,6 +13,9 @@ settings:
     fields:
       name: CharBlock
       short_name: CharBlock   # "ICS"
+      title: CharBlock   # the <title> and meta description fallback when a page sets no seo
+      description: TextBlock
+      theme_color: CharBlock   # <meta name="theme-color">, canopy deep #0c4b40
       header_links: ListBlock(StructBlock(label, url))   # the five links in the header bar, from lg
       header_button: StructBlock(text, url, style)   # "Book a tour" in the header pill, from lg; rendered without the dot
       nav: ListBlock(StructBlock(label, url, current, children: ListBlock(StructBlock(label, url, current))))   # from the page tree: top-level pages and their live children. current is computed, not edited: true on the child that is the page being viewed (moss, aria-current) and on its parent (which then starts open). An item with children is a toggle, not a link: its own url is not used
@@ -45,6 +48,7 @@ settings:
         credit: StructBlock(label, url, required=False)   # "Design", opens in a new tab
 
 pages:
+  # every page: seo { title, description } → the page's promote tab (seo_title, search_description); empty falls back to site.title and site.description
   home:
     fields: {}   # body: hero, announcement, usps, pillar × 3, journey, graduates, slides, faqs, news, social, cta_band, cta_cards
   why:
@@ -64,7 +68,7 @@ pages:
     fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, journey (text), quote_band, where_next, keep_exploring, cta_cards (position low)
   contact:
     figma: "15657:25820 (Contact ICS); no phone frame"
-    fields: {}   # body: page_hero (shade none, breadcrumbs), pinned, feature_grid (theme canopy, buttons), location, faqs (theme white, button), contact_form, cta_band, where_next, keep_exploring, cta_cards (position low)
+    fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, feature_grid (theme canopy, buttons), location, faqs (theme white, button), contact_form, cta_band, where_next, keep_exploring, cta_cards (position low)
   faith:
     figma: "15694:13352 (Faith Landing); 15694:17682 (Pinned Sections, the three moments); no phone frame"
     fields: {}   # body: page_hero (shade medium), pinned, moments, pillar × 2 (stack, bullets, leaf icons; the first with shade), testimonials, faqs (theme white), where_next, keep_exploring, cta_cards (position low)
@@ -97,10 +101,10 @@ blocks:
     figma: "15550:30890 (Frame 544, the 1440 × 800 band), 15550:30892 (title), 15513:14084 (Breadcrumbs, hidden on the Why ICS frame); every inner page opens with it; no phone frame"
     template: blocks/page_hero.njk
     fields:
-      image: ImageChooserBlock(required)   # cover, 800 tall from lg, under black 25%; decorative (alt empty)
+      image: ImageChooserBlock(required)   # cover, 800 tall from lg, under its shade; decorative (alt empty)
       image_mobile: ImageChooserBlock(required=False)   # below lg; no phone frame exists, the Why page uses the photo's right-hand two thirds
       video: DocumentChooserBlock(required=False)   # from lg, muted loop over the image while on screen; { src, poster }
-      shade: ChoiceBlock(choices=["light", "deep", "medium", "none"], default="light")   # light: black 25% (Why ICS); deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); medium: black 40% fading out to the right over black 20%, the home hero's shade (Our People, 15657:24558; Enrol, 15672:10666, whose film fill hides it from the API: the designer's CSS confirms it); none: no shade (Contact for now)
+      shade: ChoiceBlock(choices=["medium", "deep", "light", "none"], default="medium")   # medium: black 40% fading out to the right over black 20%, the home hero's shade, on every inner page in Figma but one; deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); light (black 25%) and none are in no Figma frame
       title: RichTextBlock(features=["italic"])   # Ulises Book 75; the designer's <br> holds the 1121 column from lg
       breadcrumbs: ListBlock(StructBlock(label, url), required=False)   # the trail 33 above the title and 9 in from its edge; the pages above in 900, the last entry (the page itself, no link) in 500, as the Breadcrumbs component 15513:14084. Empty on the Why page, as Figma hides it; in Wagtail from the page's ancestors
 
