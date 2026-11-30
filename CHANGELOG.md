@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-30 — USP marquee at the Instagram reel's pace
+- The USP cards run at 40 design px a second (was 30), the marquee default the "Join the conversation" reel runs at.
+
 ## 2026-11-30 — Enrol hero: Figma's shade
 - The Enrol hero takes the inner pages' `medium` shade (black 40% fading out to the right over black 20%), as the designer's CSS for the frame gives it, in place of the flat black 20% (`soft`, removed) added from the client's note. The film is a fill on Figma's frame, so its shade never showed in the API and the page was first built with none. Contact was built the same way and still has none.
 

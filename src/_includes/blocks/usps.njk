@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="usps__lane">
-    <div class="usps__track" data-marquee="left" data-marquee-speed="30" data-marquee-pause data-marquee-drag>
+    <div class="usps__track" data-marquee="left" data-marquee-pause data-marquee-drag>
       <ul class="usps__list" data-anim-group="rise">
         {% for card in value.cards %}
         <li class="usp-card{% if card.button and card.button.icon == 'play' %} usp-card--video{% endif %}"{% if card.video %} data-hover-video{% endif %}{% if card.button and card.button.icon == 'play' and card.button.url %} data-video-card{% endif %}>
