@@ -1,5 +1,9 @@
 @quote-band-width: 1000 * @px;
 @quote-band-mark-width: 56 * @px;
+@quote-band-dot: 8 * @px;
+@quote-band-dot-gap: 8 * @px;
+@quote-band-pill-grow: 20 * @px;
+@quote-band-rise: 20 * @px;
 
 .quote-band {
   padding: 75 * @px 0 90 * @px;
@@ -11,8 +15,107 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 0;
     text-align: center;
+  }
+
+  // swiper.css centres the row with auto margins, which in a column would size it to its content
+  &__quotes { width: 100%; }
+
+  &__list { .reset-list(); }
+
+  // every slide takes the tallest quote's height, so the arrows stay put
+  &__slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: auto;
+  }
+
+  &__quote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+  }
+
+  // the quote leaving fades where it stands; the next rises 20 under its own fade once the old has mostly gone
+  &__quotes.swiper &__slide:not(:first-child) &__quote { opacity: 0; }
+
+  &__quotes.swiper-fade &__slide &__quote {
+    opacity: 0;
+    translate: 0 @quote-band-rise;
+    transition: opacity 0.45s ease, translate 0s 0.45s;
+  }
+
+  &__quotes.swiper-fade &__slide.swiper-slide-active &__quote {
+    opacity: 1;
+    translate: none;
+    transition: opacity 0.9s ease 0.3s, translate 1.2s var(--ease-out) 0.3s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__quotes.swiper-fade &__slide &__quote,
+    &__quotes.swiper-fade &__slide.swiper-slide-active &__quote { transition: none; }
+  }
+
+  // the active dot grows into a pill on transforms alone: its bar scales out, its far end and the dots after it slide over
+  &__dots {
+    display: flex;
+    gap: @quote-band-dot-gap;
+    margin-top: 40 * @px;
+    padding-right: @quote-band-pill-grow;
+  }
+
+  &__dot {
+    .tap-area();
+    flex: none;
+    width: @quote-band-dot;
+    height: @quote-band-dot;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-canopy);
+    opacity: 0.3;
+    transition: opacity var(--duration-slow) ease, translate var(--duration-slow) var(--ease-out);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: inherit;
+      transition: translate var(--duration-slow) var(--ease-out);
+    }
+
+    &[aria-current="true"] {
+      opacity: 1;
+      &::after { translate: @quote-band-pill-grow 0; }
+      .quote-band__pip { scale: 1 1; }
+    }
+
+    &[aria-current="true"] ~ & { translate: @quote-band-pill-grow 0; }
+
+    @media (hover: hover) {
+      &:not([aria-current="true"]):hover { opacity: 0.6; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &::after,
+      .quote-band__pip { transition: none; }
+    }
+  }
+
+  &__pip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: @quote-band-pill-grow;
+    height: 100%;
+    background: inherit;
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition: scale var(--duration-slow) var(--ease-out);
   }
 
   &__mark {

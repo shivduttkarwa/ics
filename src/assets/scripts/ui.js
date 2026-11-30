@@ -40,30 +40,36 @@ export function initFocusMode() {
 }
 
 // data-hover-video: the card's video fades in under the pointer once it is playing and rewinds once it has faded back out
+// delegated, so the copies a marquee makes of its cards play too
 export function initHoverVideos() {
   const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  document.querySelectorAll("[data-hover-video]").forEach((card) => {
-    const video = card.querySelector("video");
-    if (!video) return;
-    let over = false;
-    const stop = () => {
-      over = false;
-      card.classList.remove("is-playing");
-      video.pause();
-    };
-    card.addEventListener("pointerenter", () => {
-      if (!pointer.matches || still.matches) return;
-      over = true;
-      if (!video.getAttribute("src")) video.src = video.dataset.src;
-      video.play().then(() => card.classList.toggle("is-playing", over), () => {});
-    });
-    card.addEventListener("pointerleave", stop);
-    card.addEventListener("click", (event) => {
-      if (event.target.closest("a[data-video-popup][href]")) stop();
-    });
-    video.addEventListener("transitionend", () => {
-      if (!card.classList.contains("is-playing")) video.currentTime = 0;
-    });
+  const over = new WeakSet();
+  const cardOf = (node) => (node instanceof Element ? node.closest("[data-hover-video]") : null);
+  const stop = (card) => {
+    over.delete(card);
+    card.classList.remove("is-playing");
+    card.querySelector("video")?.pause();
+  };
+  document.addEventListener("pointerover", (event) => {
+    const card = cardOf(event.target);
+    const video = card?.querySelector("video");
+    if (!video || card.contains(event.relatedTarget) || !pointer.matches || still.matches) return;
+    over.add(card);
+    if (!video.getAttribute("src")) video.src = video.dataset.src;
+    video.play().then(() => card.classList.toggle("is-playing", over.has(card)), () => {});
+  });
+  document.addEventListener("pointerout", (event) => {
+    const card = cardOf(event.target);
+    if (card && !card.contains(event.relatedTarget)) stop(card);
+  });
+  document.addEventListener("click", (event) => {
+    const card = cardOf(event.target);
+    if (card && event.target.closest("a[data-video-popup][href]")) stop(card);
+  });
+  document.addEventListener("transitionend", (event) => {
+    const video = event.target;
+    const card = cardOf(video);
+    if (video instanceof HTMLVideoElement && card && !card.classList.contains("is-playing")) video.currentTime = 0;
   });
 }
 
@@ -124,8 +130,7 @@ const embed = (url) => {
 // a[data-video-popup] opens its href (a video file, a YouTube or a Vimeo link) in the popup instead of leaving the page; ="portrait" opens it in a tall card-sized frame
 export function initVideoPopup() {
   const dialog = document.getElementById("video-popup");
-  const links = Array.from(document.querySelectorAll("a[data-video-popup][href]"));
-  if (!dialog || !links.length) return;
+  if (!dialog || !document.querySelector("a[data-video-popup][href]")) return;
   const frame = dialog.querySelector("[data-video-popup-frame]");
   const box = dialog.querySelector("[data-video-popup-box]");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -162,7 +167,7 @@ export function initVideoPopup() {
     })]);
   };
 
-  links.forEach((link) => link.addEventListener("click", (event) => {
+  const open = (link, event) => {
     event.preventDefault();
     const mine = ++turn;
     const portrait = link.dataset.videoPopup === "portrait";
@@ -183,15 +188,16 @@ export function initVideoPopup() {
       const land = landing("soft", 24);
       gsap.to(box, { opacity: 1, y: 0, duration: 0.9 * land.cut, ease: land.ease, onComplete: () => gsap.set([dialog, box], { clearProps: "opacity,transform" }) });
     });
-  }));
+  };
 
-  // a [data-video-card] opens its popup link wherever it is clicked
-  document.querySelectorAll("[data-video-card]").forEach((card) => {
-    const link = card.querySelector("a[data-video-popup][href]");
-    if (!link) return;
-    card.addEventListener("click", (event) => {
-      if (!event.target.closest("a, button")) link.click();
-    });
+  // delegated, so a marquee's copies open it too; a [data-video-card] opens its popup link wherever it is clicked
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest("a[data-video-popup][href]");
+    if (link) return open(link, event);
+    const card = event.target.closest("[data-video-card]");
+    const inner = card?.querySelector("a[data-video-popup][href]");
+    if (inner && !event.target.closest("a, button")) inner.click();
   });
 
   dialog.querySelector("[data-video-popup-close]").addEventListener("click", close);

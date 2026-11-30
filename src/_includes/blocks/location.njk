@@ -16,9 +16,15 @@
         {% endif %}
         {% if value.button and value.button.text %}<div class="location__button" data-anim="reveal">{% set btn = value.button %}{% include "snippets/button.njk" %}</div>{% endif %}
       </div>
+      {% if value.map_embed %}
+      <div class="location__map" data-anim="reveal" data-anim-type="wipe-up">
+        <iframe class="location__frame" src="{{ value.map_embed }}" title="{{ value.map_title | default('Map') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      {% else %}
       <a class="location__map" data-anim="reveal" data-anim-type="wipe-up"{% if value.map_url %} href="{{ value.map_url }}" target="_blank" rel="noopener"{% endif %}>
         {% set img = value.image %}{% set cls = "location__img" %}{% include "snippets/image.njk" %}
       </a>
+      {% endif %}
     </div>
   </div>
 </section>

@@ -3,12 +3,12 @@
     <h2 data-anim="split">{{ value.title | safe }}</h2>
     <div class="stories__controls" data-anim="reveal">
       <div class="stories__tabs">
-        {% for story in value.stories %}
-        <button class="btn stories__tab" type="button" data-slider-tab aria-current="{% if loop.first %}true{% else %}false{% endif %}">{{ story.tag }}</button>
+        {% for tab in value.tabs %}
+        <button class="btn stories__tab" type="button" data-slider-tab aria-current="{% if loop.first %}true{% else %}false{% endif %}">{{ tab.tag }}</button>
         {% endfor %}
       </div>
       <div class="stories__nav">
-        <p class="stories__count" aria-hidden="true"><span data-slider-current>01</span> / <span data-slider-total>{% if value.stories | length < 10 %}0{% endif %}{{ value.stories | length }}</span></p>
+        <p class="stories__count" aria-hidden="true"><span data-slider-current>01</span> / <span data-slider-total>{% if value.tabs[0].stories | length < 10 %}0{% endif %}{{ value.tabs[0].stories | length }}</span></p>
         <div class="arrows">
           <button class="arrow-btn arrow-btn--prev" type="button" aria-label="Previous story" data-slider-prev><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
           <button class="arrow-btn arrow-btn--next" type="button" aria-label="Next story" data-slider-next><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
@@ -17,8 +17,10 @@
     </div>
     <div class="stories__slider swiper" data-slider data-slider-mode="snap" data-slider-rewind data-slider-gap="20">
       <ul class="stories__list swiper-wrapper" data-anim-group="rise">
-        {% for story in value.stories %}
-        <li class="story swiper-slide" data-story>
+        {% for tab in value.tabs %}
+        {% set group = loop.index0 %}
+        {% for story in tab.stories %}
+        <li class="story swiper-slide" data-story data-slider-group="{{ group }}">
           <div class="story__media">
             <div class="story__frame" data-anim-parallax-trigger><div class="story__layer" data-anim="parallax">{% set img = story.image %}{% set cls = "story__img" %}{% include "snippets/image.njk" %}</div></div>
             {% if story.image_secondary %}<div class="story__frame story__frame--more" data-story-more data-anim-parallax-trigger><div class="story__layer" data-anim="parallax">{% set img = story.image_secondary %}{% set cls = "story__img" %}{% include "snippets/image.njk" %}</div></div>{% endif %}
@@ -33,6 +35,7 @@
             {% endif %}
           </div>
         </li>
+        {% endfor %}
         {% endfor %}
       </ul>
     </div>

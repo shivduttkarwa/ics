@@ -122,13 +122,8 @@
           "url": "https://www.google.com/maps/dir/?api=1&destination=Illawarra+Christian+School%2C+4+Tyalla+Place%2C+Cordeaux+Heights+NSW+2526",
           "style": "moss"
         },
-        "image": {
-          "src": "/assets/images/contact/map.webp",
-          "alt": "Map of Cordeaux Heights, Figtree and Unanderra, with Illawarra Christian School marked",
-          "width": 1556,
-          "height": 975
-        },
-        "map_url": "https://www.google.com/maps/dir/?api=1&destination=Illawarra+Christian+School%2C+4+Tyalla+Place%2C+Cordeaux+Heights+NSW+2526"
+        "map_embed": "https://www.google.com/maps?q=Illawarra+Christian+School,+4+Tyalla+Place,+Cordeaux+Heights+NSW+2526&z=15&output=embed",
+        "map_title": "Map of Illawarra Christian School, 4 Tyalla Place, Cordeaux Heights"
       }
     },
     {

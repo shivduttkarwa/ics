@@ -8,10 +8,12 @@
       </div>
       {% endif %}
     </div>
-    <div class="usps__slider swiper" data-slider data-slider-gap="20">
-      <ul class="usps__list swiper-wrapper" data-anim-group="rise">
+  </div>
+  <div class="usps__lane">
+    <div class="usps__track" data-marquee="left" data-marquee-speed="30" data-marquee-pause data-marquee-drag>
+      <ul class="usps__list" data-anim-group="rise">
         {% for card in value.cards %}
-        <li class="usp-card swiper-slide{% if card.button and card.button.icon == 'play' %} usp-card--video{% endif %}"{% if card.video %} data-hover-video{% endif %}{% if card.button and card.button.icon == 'play' and card.button.url %} data-video-card{% endif %}>
+        <li class="usp-card{% if card.button and card.button.icon == 'play' %} usp-card--video{% endif %}"{% if card.video %} data-hover-video{% endif %}{% if card.button and card.button.icon == 'play' and card.button.url %} data-video-card{% endif %}>
           <div class="usp-card__media">
             <picture>
               {% if card.image_mobile %}<source media="(max-width: 991.98px)" srcset="{{ card.image_mobile.src }}">{% endif %}

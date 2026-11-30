@@ -42,8 +42,12 @@
       "type": "quote_band",
       "value": {
         "theme": "white",
-        "quote": "“My daughter's found close friends through her Pastoral Care group, and I've built real friendships through our year-level Facebook group and Friday assemblies each week.”",
-        "attribution": "— ICS community member"
+        "quotes": [
+          {
+            "quote": "“My daughter's found close friends through her Pastoral Care group, and I've built real friendships through our year-level Facebook group and Friday assemblies each week.”",
+            "attribution": "— ICS community member"
+          }
+        ]
       }
     },
     {

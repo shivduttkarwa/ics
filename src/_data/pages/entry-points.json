@@ -138,8 +138,24 @@
     {
       "type": "quote_band",
       "value": {
-        "quote": "We worried about moving schools in Year 7. Within a fortnight our son had friends, a favourite teacher and a spring in his step. The enrolment team made it easy.",
-        "attribution": "— parent of a Year 8 student who joined in Year 7"
+        "quotes": [
+          {
+            "quote": "We worried about moving schools in Year 7. Within a fortnight our son had friends, a favourite teacher and a spring in his step. The enrolment team made it easy.",
+            "attribution": "— parent of a Year 8 student who joined in Year 7"
+          },
+          {
+            "quote": "[TBC: quote to come from the school.]",
+            "attribution": "— [TBC]"
+          },
+          {
+            "quote": "[TBC: quote to come from the school.]",
+            "attribution": "— [TBC]"
+          },
+          {
+            "quote": "[TBC: quote to come from the school.]",
+            "attribution": "— [TBC]"
+          }
+        ]
       }
     },
     {

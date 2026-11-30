@@ -58,7 +58,7 @@ pages:
     fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, welcome, feature_video, people, staff_quotes, cta_band, where_next, keep_exploring, cta_cards (position low)
   enrol:
     figma: "15672:10588 (Enrol Landing Page); no phone frame"
-    fields: {}   # body: page_hero (shade none), pinned, steps, data_table, faqs (theme white, all_closed), cta_band (height 682), where_next, keep_exploring, cta_cards (position low)
+    fields: {}   # body: page_hero (shade soft), pinned, steps, data_table, faqs (theme white, all_closed), cta_band (height 682), where_next, keep_exploring, cta_cards (position low)
   entry_points:
     figma: "15699:14978 (Entry Points); no phone frame"
     fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, journey (text), quote_band, where_next, keep_exploring, cta_cards (position low)
@@ -100,7 +100,7 @@ blocks:
       image: ImageChooserBlock(required)   # cover, 800 tall from lg, under black 25%; decorative (alt empty)
       image_mobile: ImageChooserBlock(required=False)   # below lg; no phone frame exists, the Why page uses the photo's right-hand two thirds
       video: DocumentChooserBlock(required=False)   # from lg, muted loop over the image while on screen; { src, poster }
-      shade: ChoiceBlock(choices=["light", "deep", "medium", "none"], default="light")   # light: black 25% (Why ICS); deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); medium: black 40% fading out to the right over black 20%, the home hero's shade (Our People, 15657:24558); none: no shade (Enrol, 15672:10666)
+      shade: ChoiceBlock(choices=["light", "soft", "deep", "medium", "none"], default="light")   # light: black 25% (Why ICS); soft: black 20%, flat (Enrol, the client's ask: Figma draws its film with none); deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); medium: black 40% fading out to the right over black 20%, the home hero's shade (Our People, 15657:24558); none: no shade (Figma's Enrol frame, 15672:10666)
       title: RichTextBlock(features=["italic"])   # Ulises Book 75; the designer's <br> holds the 1121 column from lg
       breadcrumbs: ListBlock(StructBlock(label, url), required=False)   # the trail 33 above the title and 9 in from its edge; the pages above in 900, the last entry (the page itself, no link) in 500, as the Breadcrumbs component 15513:14084. Empty on the Why page, as Figma hides it; in Wagtail from the page's ancestors
 
@@ -141,15 +141,16 @@ blocks:
     template: blocks/stories.njk
     fields:
       title: RichTextBlock(features=["italic"])   # Ulises Light 60 / 1.1, −4%, 592 wide
-      stories: ListBlock(StructBlock)   # one card per slide, 1280 wide at 1440 with the next one showing at the right; the count and arrows above follow it
-        tag: CharBlock   # the pill above the row that goes to this story ("curious"); the story showing is the solid canopy pill
-        image: ImageChooserBlock(required)   # 550 × 640, cover
-        image_secondary: ImageChooserBlock(required=False)   # 550 × 403 under the first, shown once the story is open
-        title: RichTextBlock(features=["italic"])   # "Jeremy Smark <em>Dux</em>"
-        lead: TextBlock   # Museo Sans 300 20
-        summary: TextBlock   # Museo Sans 300 16, shown while the story is shut
-        story: RichTextBlock(features=["bold", "italic", "link"], required=False)   # the whole story, shown in place of the summary once open
-        button_label: CharBlock   # "Read Jeremy's Story"; the open card's button reads "Close"
+      tabs: ListBlock(StructBlock)   # one pill above the row per tab; the tabs' stories run on in one row, a pill goes to its tab's first story, and the count reads within the tab ("02 / 03"), as the client asked
+        tag: CharBlock   # the pill ("curious"); the tab of the story showing is the solid canopy pill
+        stories: ListBlock(StructBlock)   # three per tab; one card per slide, 1280 wide at 1440 with the next one showing at the right
+          image: ImageChooserBlock(required)   # 550 × 640, cover
+          image_secondary: ImageChooserBlock(required=False)   # 550 × 403 under the first, shown once the story is open
+          title: RichTextBlock(features=["italic"])   # "Jeremy Smark <em>Dux</em>"
+          lead: TextBlock   # Museo Sans 300 20
+          summary: TextBlock   # Museo Sans 300 16, shown while the story is shut
+          story: RichTextBlock(features=["bold", "italic", "link"], required=False)   # the whole story, shown in place of the summary once open
+          button_label: CharBlock   # "Read Jeremy's Story"; the open card's button reads "Close"
 
   bullet_list:
     figma: "15653:15637 (Help with every pathway); the rows are Bullet Point with Icon (15431:14590); no phone frame"
@@ -230,8 +231,9 @@ blocks:
     template: blocks/quote_band.njk
     fields:
       theme: ChoiceBlock(choices=["beach", "white"], default="beach")   # white: an article's pull quote, 124 above and 58 below from lg, its attribution Museo Sans 500 16 caps (Internal Page Blocks, 15564:34375)
-      quote: TextBlock   # Ulises Light Italic 35 / 1.4, −3%, centred, 1000 wide; without quote marks (the moss mark is drawn above it)
-      attribution: CharBlock(required=False)   # Museo Sans 700 12 caps, +10%
+      quotes: ListBlock(StructBlock)   # one shows alone; two or more slide (snap, swipe on touch) over a row of dots centred 40 below, the active one a pill (Entry Points: four, the client's ask)
+        quote: TextBlock   # Ulises Light Italic 35 / 1.4, −3%, centred, 1000 wide; without quote marks (the moss mark is drawn above it)
+        attribution: CharBlock(required=False)   # Museo Sans 700 12 caps, +10%
 
   location:
     figma: "15667:26047 (Contact: 'Find us right below Mt Kembla'), 15657:27819 (Table Row); no phone frame"
@@ -243,8 +245,10 @@ blocks:
         label: CharBlock
         text: RichTextBlock(features=["link"])
       button: StructBlock(text, url, style, required=False)   # "Open route in Google Maps", moss; full width without the dot below lg
-      image: ImageChooserBlock(required)   # the map: 550 wide from lg, as tall as the copy, cover, rounded 20
-      map_url: URLBlock(required=False)   # the map links out in a new tab
+      map_embed: URLBlock(required=False)   # a Google Maps embed src (…/maps?q=<address>&output=embed, or the src from Share > Embed a map); the live map takes the image's place, as the client asked
+      map_title: CharBlock(required=False)   # the map's iframe title, for screen readers
+      image: ImageChooserBlock(required=False)   # without map_embed: the map as a picture, 550 wide from lg, as tall as the copy, cover, rounded 20
+      map_url: URLBlock(required=False)   # the picture links out in a new tab
 
   contact_form:
     figma: "15657:27040 (Contact: 'Send us a message'), 15667:26169 / 15667:26167 (Form Input Field: text, multiline); no phone frame"

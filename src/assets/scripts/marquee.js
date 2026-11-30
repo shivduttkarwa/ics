@@ -78,13 +78,33 @@ export function initMarquees() {
       first.setAttribute("aria-hidden", "true");
       first.setAttribute("data-marquee-copy", "");
       first.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
+      // a copy stands as its original rests: anim.js plays the entrance on the original only
+      [first, ...first.querySelectorAll("[data-anim], [data-anim-group]")].forEach((el) => {
+        if (!el.matches("[data-anim], [data-anim-group]")) return;
+        [...el.attributes].forEach(({ name }) => name.startsWith("data-anim") && el.removeAttribute(name));
+        el.removeAttribute("style");
+      });
       track.append(first);
       span = first.getBoundingClientRect().left - list.getBoundingClientRect().left;
       if (!span) return;
       for (let i = Math.ceil(lane.clientWidth / span); i > 0; i--) track.append(first.cloneNode(true));
+      // a track set in from the lane's edge has a copy ahead of it too, or that edge would empty each time the loop comes round
+      const lead = parseFloat(getComputedStyle(track).marginLeft) > 0 ? span : 0;
+      if (lead) {
+        const ahead = first.cloneNode(true);
+        ahead.setAttribute("data-marquee-lead", "");
+        // the row opens on its first item at the edge: the copy ahead shows only once it has passed out of sight to the left
+        ahead.style.visibility = "hidden";
+        new IntersectionObserver(([entry], watch) => {
+          if (entry.isIntersecting) return;
+          watch.disconnect();
+          ahead.style.removeProperty("visibility");
+        }, { rootMargin: "100000px 0px" }).observe(ahead);
+        track.prepend(ahead);
+      }
       const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
       run = track.animate(
-        [{ transform: "translate3d(0, 0, 0)" }, { transform: `translate3d(${-span}px, 0, 0)` }],
+        [{ transform: `translate3d(${-lead}px, 0, 0)` }, { transform: `translate3d(${-lead - span}px, 0, 0)` }],
         { duration: (span / (speed * scale)) * 1000, iterations: Infinity, direction: reverse ? "reverse" : "normal" }
       );
       run.currentTime = progress * length();

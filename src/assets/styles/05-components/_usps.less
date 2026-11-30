@@ -1,6 +1,7 @@
 @usp-card-width: 311 * @px;
 @usp-card-height: 414 * @px;
 @usp-card-pad: 30 * @px;
+@usp-card-gap: 20 * @px;
 // a narrow phone keeps this much of the next card in view
 @usp-card-peek: 60 * @px;
 @usp-title-width: 756 * @px;
@@ -57,14 +58,21 @@
     @media (min-width: @bp-lg) { .btn-grow-past-end(); }
   }
 
-  &__slider { overflow: visible; }
+  &__track { margin-left: ~"max(var(--gutter), (100% - var(--container-content)) / 2)"; }
 
-  &__list { .reset-list(); }
+  // the trailing gap makes one list's width the loop's length
+  &__list {
+    .reset-list();
+    display: flex;
+    gap: @usp-card-gap;
+    padding-right: @usp-card-gap;
+  }
 }
 
 .usp-card {
   position: relative;
   isolation: isolate;
+  flex: none;
   width: ~"min(@{usp-card-width}, calc(100vw - @{usp-card-peek}))";
   height: ~"min(@{usp-card-height}, 100svh - @{fit-room})";
   min-height: min-content;

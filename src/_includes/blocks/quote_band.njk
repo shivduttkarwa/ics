@@ -1,9 +1,27 @@
-<section class="quote-band{% if value.theme == 'white' %} quote-band--white{% endif %} rounded-foot">
+{% set many = value.quotes | length > 1 %}
+<section class="quote-band{% if value.theme == 'white' %} quote-band--white{% endif %} rounded-foot"{% if many %} data-slider-scope{% endif %}>
   <div class="container">
-    <figure class="quote-band__inner">
+    <div class="quote-band__inner">
       <svg class="quote-band__mark icon" aria-hidden="true" data-anim="reveal" data-anim-type="fade"><use href="#icon-quote"></use></svg>
-      <blockquote data-anim="reveal">{{ value.quote }}</blockquote>
-      {% if value.attribution %}<figcaption data-anim="reveal">{{ value.attribution }}</figcaption>{% endif %}
-    </figure>
+      <div class="quote-band__quotes{% if many %} swiper{% endif %}"{% if many %} data-slider data-slider-mode="snap" data-slider-effect="fade" data-slider-rewind data-slider-autoplay="3000"{% endif %}>
+        <ul class="quote-band__list{% if many %} swiper-wrapper{% endif %}">
+          {% for item in value.quotes %}
+          <li class="quote-band__slide{% if many %} swiper-slide{% endif %}">
+            <figure class="quote-band__quote">
+              <blockquote data-anim="reveal">{{ item.quote }}</blockquote>
+              {% if item.attribution %}<figcaption data-anim="reveal">{{ item.attribution }}</figcaption>{% endif %}
+            </figure>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% if many %}
+      <div class="quote-band__dots" data-anim="reveal">
+        {% for item in value.quotes %}
+        <button class="quote-band__dot" type="button" data-slider-tab aria-label="Quote {{ loop.index }} of {{ value.quotes | length }}" aria-current="{% if loop.first %}true{% else %}false{% endif %}"><span class="quote-band__pip" aria-hidden="true"></span></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
   </div>
 </section>
