@@ -22,7 +22,7 @@
         "video": {
           "src": "/assets/video/contact-hero.mp4"
         },
-        "shade": "none",
+        "shade": "medium",
         "title": "Contact <br><em>Illawarra Christian School</em>",
         "breadcrumbs": [
           {

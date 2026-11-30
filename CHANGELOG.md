@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-30 — Contact hero: Figma's shade
+- The Contact hero takes the `medium` shade (black 40% fading out to the right over black 20%), as the designer's CSS for the frame gives it, in place of none. Like Enrol, its film is a fill on the frame, so the API never showed the shade.
+
 ## 2026-11-30 — Testimonial tiles play their film in place
 - A video tile's button now plays the film in the tile, with sound, instead of doing nothing (every `url` is still empty): the full film from `url` when the client sends it (a file, or YouTube/Vimeo in their player), the tile's own silent clip until then. No popup. The button becomes the close in one glide: the pill narrows to a circle as its label shrinks away and the play turns into a cross, and back the same way. Closing, the film ending or the tile leaving the screen puts the tile back; one plays at a time. The hover preview stands aside while a tile plays (`ui.js`: `initWatch()`, `data-watch`, added to the build's URL rewriting).
 
