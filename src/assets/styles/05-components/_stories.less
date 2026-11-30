@@ -59,12 +59,16 @@
     margin: 0;
     color: var(--color-canopy);
     white-space: nowrap;
+    // one layer for the whole count, so the landed figure on its own layer draws alike with the slash and total
+    will-change: transform;
   }
 
   // the next story shows at the right, as Figma; a story already passed is cut at the container's left edge
   &__slider {
     overflow: visible;
     clip-path: inset(-50% -100vw -50% 0);
+    // the arrows and tabs glide the row on the house in-out curve; a drag let go keeps the default ease-out
+    &:not(.is-dragged) { --swiper-wrapper-transition-timing-function: var(--ease-in-out); }
   }
 
   // a story opened in place grows on its own; the others keep their height

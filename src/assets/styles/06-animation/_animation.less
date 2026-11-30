@@ -36,6 +36,14 @@ html.lenis body { height: auto; }
 .swiper { --swiper-wrapper-transition-timing-function: var(--ease-out); }
 .swiper-free-mode > .swiper-wrapper { transition-timing-function: var(--ease-out); }
 
+// the one-line mask slider.js rolls the count's figure in, the figure at its end so the slash stays put
+[data-slider-current] {
+  display: inline-grid;
+  justify-items: end;
+  overflow-y: clip;
+  > * { grid-area: 1 / 1; }
+}
+
 // data-marquee: marquee.js clones the list and runs the track; the lane is its parent
 [data-marquee] {
   display: flex;

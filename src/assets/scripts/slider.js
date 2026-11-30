@@ -1,10 +1,25 @@
 // data-slider: a row of cards that drags with momentum and eases to rest (Swiper)
 import Swiper from "swiper";
 import { A11y, EffectFade, FreeMode, Keyboard, Navigation } from "swiper/modules";
-import { still, designPx } from "./motion.js";
+import { gsap, still, designPx } from "./motion.js";
 
 const SPEED = 1000;
+const ROLL = { duration: 0.8, ease: "glide" };
 const pad = (n) => String(n).padStart(2, "0");
+const figure = (text) => Object.assign(document.createElement("span"), { textContent: text });
+
+// the count's figure rolls in its one-line mask as the home slider's does: the old one out as the new one comes in, together
+function roll(el, text, dir) {
+  if (el.textContent === text) return;
+  if (still.matches || !dir || !el.children.length) return void el.replaceChildren(figure(text));
+  const leaving = [...el.children];
+  const coming = figure(text);
+  el.append(coming);
+  gsap.killTweensOf(leaving);
+  gsap.timeline({ defaults: { ...ROLL, force3D: true }, onComplete: () => leaving.forEach((n) => n.remove()) })
+    .to(leaving, { yPercent: -100 * dir }, 0)
+    .fromTo(coming, { yPercent: 100 * dir }, { yPercent: 0 }, 0);
+}
 
 // a row is built once it comes near the screen: Swiper re-measures on every photo that loads inside it, and at page load that stalled the entrance
 export function initSliders() {
@@ -38,8 +53,10 @@ function build(el) {
     return { tab: names.indexOf(groups[index]), at: index - start, of: groups.lastIndexOf(groups[index]) - start + 1 };
   };
   const mark = (swiper) => {
-    const { tab, at, of } = place(loop ? swiper.realIndex : swiper.activeIndex);
-    if (current) current.textContent = pad(at + 1);
+    const index = loop ? swiper.realIndex : swiper.activeIndex;
+    const { tab, at, of } = place(index);
+    const was = loop ? swiper.previousRealIndex : swiper.previousIndex;
+    if (current) roll(current, pad(at + 1), Math.sign(index - was));
     if (total && of) total.textContent = pad(of);
     if (caption) caption.textContent = swiper.slides[swiper.activeIndex]?.dataset.caption || "";
     tabs.forEach((button, i) => button.setAttribute("aria-current", String(i === tab)));
@@ -50,7 +67,7 @@ function build(el) {
     ...(el.dataset.sliderEffect === "fade" && { effect: "fade", fadeEffect: { crossFade: true } }),
     slidesPerView: "auto",
     spaceBetween: designPx(gap),
-    speed: still.matches ? 0 : SPEED,
+    speed: still.matches ? 0 : parseFloat(el.dataset.sliderSpeed || SPEED),
     grabCursor: true,
     threshold: 6,
     resistanceRatio: 0.5,
@@ -69,6 +86,16 @@ function build(el) {
       beforeResize(swiper) {
         swiper.params.spaceBetween = designPx(gap);
       },
+      // a card let go after a drag eases out from the hand's pace; .is-dragged lets a row set another curve for the arrows and tabs
+      touchStart() {
+        el.classList.remove("is-dragged");
+      },
+      sliderMove() {
+        el.classList.add("is-dragged");
+      },
+      transitionEnd() {
+        el.classList.remove("is-dragged");
+      },
       slideChange(swiper) {
         mark(swiper);
         el.dispatchEvent(new CustomEvent("slider:change", { detail: { index: swiper.activeIndex } }));
@@ -76,6 +103,18 @@ function build(el) {
     },
   });
   autoplay(el, scope, swiper);
+  if (current) {
+    current.replaceChildren(figure(current.textContent.trim()));
+    // the mask is as wide as the widest figure, so the slash after it never moves as the figures change width
+    const most = Math.max(...(groups.length ? names.map((name) => groups.filter((g) => g === name).length) : [swiper.slides.length]));
+    const widest = Math.max(...Array.from({ length: most }, (_, i) => {
+      const probe = current.appendChild(figure(pad(i + 1)));
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      return width;
+    }));
+    current.style.minWidth = `${(widest / parseFloat(getComputedStyle(current).fontSize)).toFixed(3)}em`;
+  }
   if (total) total.textContent = pad(place(0).of || swiper.slides.length);
   tabs.forEach((tab, i) => tab.addEventListener("click", () => (loop ? swiper.slideToLoop(i) : swiper.slideTo(firstOf(i)))));
   // Safari loads a lazy photo only once it is on screen, so a card arrived blank and its photo popped in

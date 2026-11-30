@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — HSC graduates: a better slide and a rolling count
+- The stories row glides 1.3s on the house in-out curve (was 1s ease-out); a drag let go keeps the ease-out. Each story's copy travels with its card, with no reveal of its own.
+- The count's figure rolls as the home slider's does (`slider.js`, any `[data-slider-current]`: the gallery's count rolls too).
+
 ## 2026-11-28 — Client feedback: USP marquee, story tabs, Enrol shade, Entry Points quotes, Contact map
 - Home USPs: the cards drift slowly right to left as a marquee (30 design px a second), edge to edge, in place of the drag slider. They ease to a stop under the pointer or keyboard focus and can still be dragged or flicked, touch included; under reduced motion the row stands still and scrolls by hand. The cards still rise in turn. `marquee.js` copies drop the entrance attributes (they stand as the originals rest), and a track set in from the lane's edge gets one copy ahead of it so the gutter never empties as the loop comes round; that copy stays hidden until it has drifted out of sight, so the row opens on the first card at the gutter with nothing to its left. Hover videos and the video popup are now listened for on the document, so the copies play and open like the originals.
 - HSC graduates (Results): `stories` now holds `tabs`, three stories each (nine in all; every one but Jeremy's is "[TBC]"). A pill goes to its tab's first story, the pill follows the row from tab to tab, and the count reads within the tab ("03 / 03", not "/ 09"): `data-slider-group` in `slider.js`.
