@@ -23,7 +23,7 @@
         "video": {
           "src": "/assets/video/enrol-hero.mp4"
         },
-        "shade": "soft",
+        "shade": "medium",
         "title": "Enrolling at <br><em>Illawarra Christian School</em>",
         "breadcrumbs": []
       }

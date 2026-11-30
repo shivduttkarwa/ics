@@ -58,7 +58,7 @@ pages:
     fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, welcome, feature_video, people, staff_quotes, cta_band, where_next, keep_exploring, cta_cards (position low)
   enrol:
     figma: "15672:10588 (Enrol Landing Page); no phone frame"
-    fields: {}   # body: page_hero (shade soft), pinned, steps, data_table, faqs (theme white, all_closed), cta_band (height 682), where_next, keep_exploring, cta_cards (position low)
+    fields: {}   # body: page_hero (shade medium), pinned, steps, data_table, faqs (theme white, all_closed), cta_band (height 682), where_next, keep_exploring, cta_cards (position low)
   entry_points:
     figma: "15699:14978 (Entry Points); no phone frame"
     fields: {}   # body: page_hero (shade medium, breadcrumbs), pinned, journey (text), quote_band, where_next, keep_exploring, cta_cards (position low)
@@ -100,7 +100,7 @@ blocks:
       image: ImageChooserBlock(required)   # cover, 800 tall from lg, under black 25%; decorative (alt empty)
       image_mobile: ImageChooserBlock(required=False)   # below lg; no phone frame exists, the Why page uses the photo's right-hand two thirds
       video: DocumentChooserBlock(required=False)   # from lg, muted loop over the image while on screen; { src, poster }
-      shade: ChoiceBlock(choices=["light", "soft", "deep", "medium", "none"], default="light")   # light: black 25% (Why ICS); soft: black 20%, flat (Enrol, the client's ask: Figma draws its film with none); deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); medium: black 40% fading out to the right over black 20%, the home hero's shade (Our People, 15657:24558); none: no shade (Figma's Enrol frame, 15672:10666)
+      shade: ChoiceBlock(choices=["light", "deep", "medium", "none"], default="light")   # light: black 25% (Why ICS); deep: black 40% fading out to the right over black 30% (HSC Results, 15621:13302); medium: black 40% fading out to the right over black 20%, the home hero's shade (Our People, 15657:24558; Enrol, 15672:10666, whose film fill hides it from the API: the designer's CSS confirms it); none: no shade (Contact for now)
       title: RichTextBlock(features=["italic"])   # Ulises Book 75; the designer's <br> holds the 1121 column from lg
       breadcrumbs: ListBlock(StructBlock(label, url), required=False)   # the trail 33 above the title and 9 in from its edge; the pages above in 900, the last entry (the page itself, no link) in 500, as the Breadcrumbs component 15513:14084. Empty on the Why page, as Figma hides it; in Wagtail from the page's ancestors
 
