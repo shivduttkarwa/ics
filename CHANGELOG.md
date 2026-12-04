@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — A hover for buttons without the dot
+- Outline buttons, the header's "Book a tour" and any button drawn without the dot had no hover at all. Under a mouse their ground now takes a wash: outline moss and outline canopy 10% of their label colour; over photos white needs more to be felt, so outline white and outline glass take white 20% and frosted glass goes from white 20% to 40% (the USP and testimonial play buttons too, which went to 30% on any device and now share the mouse-only wash); a solid moves away from its label so it stays as easy to read (moss lightens with white 20%, 6.3:1 against 5.7:1 at rest; canopy deepens with forest 50%), on the buttons' colour transition, pressed too. The stories tabs keep their own beach-light hover.
+
 ## 2026-12-04 — Marquees ease to a stop without jumping
 - A row that slows under the pointer jumped back and forth as it slowed: its pace was eased by setting the compositor animation's `playbackRate` every frame, and each write re-seated it from the main thread's lagging clock. The pace now eases on the main thread on the animation's own clock (same curves and timings: 0.6s to a stop, 1s back up, 1.2s after a step or drag), and the row goes back to the compositor at full pace without a held frame (`marquee.js`).
 

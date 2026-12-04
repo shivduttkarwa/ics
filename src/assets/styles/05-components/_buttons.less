@@ -10,16 +10,17 @@
 @btn-arrow: 20 * @px;
 
 // Bootstrap's .btn leaves --bs-btn-hover-bg unset, so every variant sets the hover and active colours too
-.btn-variant(@bg; @ink; @dot; @arrow; @ring: transparent) {
+.btn-variant(@bg; @ink; @dot; @arrow; @ring: transparent; @wash: @ink 10%) {
   --bs-btn-bg: @bg;
   --bs-btn-color: @ink;
-  --bs-btn-hover-bg: @bg;
+  --bs-btn-hover-bg: var(--btn-wash, @bg);
   --bs-btn-hover-color: @ink;
-  --bs-btn-active-bg: @bg;
+  --bs-btn-active-bg: var(--btn-wash, @bg);
   --bs-btn-active-color: @ink;
   --btn-dot: @dot;
   --btn-arrow: @arrow;
   --btn-ring: @ring;
+  --btn-wash-mix: @wash;
 }
 
 .btn {
@@ -79,6 +80,8 @@
     width: @btn-dot-open-sm;
     height: @btn-dot-open-sm;
   }
+  // no dot to grow, so the ground takes a faint wash, away from the label on a solid
+  .btn:not(:has(.btn__dot)):not(.btn--arrow) { --btn-wash: color-mix(in srgb, var(--bs-btn-bg), var(--btn-wash-mix)); }
   // the grown dot takes no more height than the small one, so a button sized to its label (a wrapping one) never grows
   .btn:has(.btn__dot):not(.btn--open):hover .btn__dot { margin-block: ((@btn-dot - @btn-dot-open) / 2); }
   .btn-sm:has(.btn__dot):not(.btn--open):hover .btn__dot { margin-block: ((@btn-dot - @btn-dot-open-sm) / 2); }
@@ -142,12 +145,12 @@
 }
 
 // Button Rounded Solid
-.btn-moss { .btn-variant(var(--color-moss); var(--color-canopy); var(--color-canopy); var(--color-moss)); }
-.btn-canopy { .btn-variant(var(--color-canopy); var(--color-white); var(--color-moss); var(--color-canopy)); }
+.btn-moss { .btn-variant(var(--color-moss); var(--color-canopy); var(--color-canopy); var(--color-moss); transparent; var(--color-white) 20%); }
+.btn-canopy { .btn-variant(var(--color-canopy); var(--color-white); var(--color-moss); var(--color-canopy); transparent; var(--color-forest) 50%); }
 .btn-white { .btn-variant(var(--color-white); var(--color-canopy); var(--color-moss); var(--color-canopy)); }
 .btn-beach { .btn-variant(var(--color-beach-light); var(--color-canopy); var(--color-canopy); var(--color-beach-light)); }
 .btn-glass {
-  .btn-variant(var(--color-white-20); var(--color-white); var(--color-white); var(--color-canopy));
+  .btn-variant(var(--color-white-20); var(--color-white); var(--color-white); var(--color-canopy); transparent; var(--color-white) 25%);
   -webkit-backdrop-filter: blur(var(--blur-glass));
   backdrop-filter: blur(var(--blur-glass));
 }
@@ -158,11 +161,11 @@
 .btn-outline-moss {
   --btn-ring-width: var(--device-px, 1px);
 }
-.btn-outline-white { .btn-variant(transparent; var(--color-white); var(--color-moss); var(--color-canopy); var(--color-white)); }
+.btn-outline-white { .btn-variant(transparent; var(--color-white); var(--color-moss); var(--color-canopy); var(--color-white); var(--color-white) 20%); }
 .btn-outline-canopy { .btn-variant(transparent; var(--color-canopy); var(--color-canopy); var(--color-white); var(--color-canopy)); }
 .btn-outline-moss { .btn-variant(transparent; var(--color-moss); var(--color-moss); var(--color-canopy); var(--color-moss)); }
 .btn-outline-glass {
-  .btn-variant(transparent; var(--color-white); var(--color-white); var(--color-canopy); var(--color-white));
+  .btn-variant(transparent; var(--color-white); var(--color-white); var(--color-canopy); var(--color-white); var(--color-white) 20%);
   --btn-ring-width: 1px;
   -webkit-backdrop-filter: blur(var(--blur-glass));
   backdrop-filter: blur(var(--blur-glass));
