@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — Marquees ease to a stop without jumping
+- A row that slows under the pointer jumped back and forth as it slowed: its pace was eased by setting the compositor animation's `playbackRate` every frame, and each write re-seated it from the main thread's lagging clock. The pace now eases on the main thread on the animation's own clock (same curves and timings: 0.6s to a stop, 1s back up, 1.2s after a step or drag), and the row goes back to the compositor at full pace without a held frame (`marquee.js`).
+
 ## 2026-12-04 — Hovered buttons no longer re-wrap their row
 - The CTA band's buttons filled their column to the pixel (the column shrink-wrapped to them), so a hovered button's 12px growth threw its neighbour onto a second row, the centred copy jumped, the button left the cursor and the hover flickered on and off. The column now takes its full Figma width and the row may run the growth past it. The Why page's pillar row (8px short of the growth) gets the same room.
 

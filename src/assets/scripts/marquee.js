@@ -30,33 +30,64 @@ export function initMarquees() {
     let dragging = false;
     let stepping = null;
     const state = { time: 0 };
+    const pace = { speed: 1, tween: null };
 
     const length = () => run.effect.getComputedTiming().duration;
     const wrap = (time) => ((time % length()) + length()) % length();
-    const rate = (value, duration = 0.6) => run && gsap.to(run, { playbackRate: value, duration, ease: "power1.out", overwrite: true });
+    const settle = () => {
+      pace.tween?.kill();
+      pace.tween = null;
+    };
+    // the main thread moves the row while its pace changes: a compositor animation's playbackRate set every frame jumps back and forth
+    const rate = (value, duration = 0.6) => {
+      if (!run) return;
+      settle();
+      if (pace.speed === value) return sync();
+      run.pause();
+      let time = run.currentTime;
+      let last = document.timeline.currentTime;
+      pace.tween = gsap.to(pace, {
+        speed: value,
+        duration,
+        ease: "power1.out",
+        onUpdate: () => {
+          const now = document.timeline.currentTime;
+          time += pace.speed * (now - last);
+          run.currentTime = wrap(time);
+          last = now;
+        },
+        onComplete: () => {
+          pace.tween = null;
+          // a start time hands it back to the compositor this frame; play() alone holds it still for one
+          if (pace.speed === 1 && visible) run.startTime = document.timeline.currentTime - run.currentTime;
+          sync();
+        },
+      });
+    };
     const held = () => pauses && (hovered || focused);
     const sync = () => {
-      if (!run || stepping || dragging) return;
-      if (visible && !(halts && held())) run.play();
+      if (!run || stepping || dragging || pace.tween) return;
+      if (visible && pace.speed === 1 && !(halts && held())) run.play();
       else run.pause();
     };
     const hold = () => {
       if (stepping || dragging) return;
       if (!halts) return rate(0);
-      gsap.killTweensOf(run);
+      settle();
       sync();
     };
     const release = () => {
       if (held() || stepping || dragging) return;
       if (!halts) return rate(1, 1);
-      if (run) run.playbackRate = 1;
+      settle();
+      pace.speed = 1;
       sync();
     };
     // picks the pace back up from a standstill, unless the pointer is resting on a row that pauses
     const resume = () => {
       if (!run) return;
-      gsap.killTweensOf(run);
-      run.playbackRate = 0;
+      settle();
+      pace.speed = 0;
       sync();
       if (!held()) rate(1, 1.2);
     };
@@ -67,7 +98,7 @@ export function initMarquees() {
       stepping?.kill();
       stepping = null;
       dragging = false;
-      if (run) gsap.killTweensOf(run);
+      settle();
       run?.cancel();
       run = null;
       track.querySelectorAll("[data-marquee-copy]").forEach((copy) => copy.remove());
@@ -108,7 +139,7 @@ export function initMarquees() {
         { duration: (span / (speed * scale)) * 1000, iterations: Infinity, direction: reverse ? "reverse" : "normal" }
       );
       run.currentTime = progress * length();
-      if (held() && !halts) run.playbackRate = 0;
+      pace.speed = held() && !halts ? 0 : 1;
       sync();
     };
 
@@ -118,6 +149,7 @@ export function initMarquees() {
       // a second click mid-step carries on from the first one's target
       const base = stepping ? stepping.vars.time : (state.time = run.currentTime);
       const target = base + (px / span) * length() * way;
+      settle();
       run.pause();
       stepping = gsap.to(state, {
         time: target,
@@ -169,7 +201,7 @@ export function initMarquees() {
         if (!run || (event.pointerType === "mouse" && event.button)) return;
         stepping?.kill();
         stepping = null;
-        gsap.killTweensOf(run);
+        settle();
         run.pause();
         dragging = true;
         from = { x: event.clientX, time: run.currentTime };
