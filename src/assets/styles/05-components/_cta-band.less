@@ -82,6 +82,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    width: 100%;
     max-width: @cta-band-width;
     @media (min-width: @bp-lg) { margin-left: @cta-band-inset; }
   }
@@ -109,11 +110,13 @@
     margin: 0;
   }
 
+  // the row fills its column, so a hovered button's growth spills past it instead of wrapping its neighbour
   &__buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 10 * @px;
     margin-top: 20 * @px;
+    margin-right: -@btn-grow;
   }
 }
 

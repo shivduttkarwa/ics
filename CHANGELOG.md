@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — Hovered buttons no longer re-wrap their row
+- The CTA band's buttons filled their column to the pixel (the column shrink-wrapped to them), so a hovered button's 12px growth threw its neighbour onto a second row, the centred copy jumped, the button left the cursor and the hover flickered on and off. The column now takes its full Figma width and the row may run the growth past it. The Why page's pillar row (8px short of the growth) gets the same room.
+
 ## 2026-11-30 — Handoff check
 - `blocks.yaml` and the docs give every inner hero its Figma shade (`medium`, now the default; `deep` on HSC Results; `light` and `none` in no frame). The contract adds the site head fields (`title`, `description`, `theme_color`) and each page's `seo` (the promote tab's fields).
 
